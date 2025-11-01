@@ -1,0 +1,160 @@
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: resume-matcher-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: resume_matcher
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      PGDATA: /var/lib/postgresql/data/pgdata
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init-db.sql:/docker-entrypoint-initdb.d/init-db.sql:ro
+    networks:
+      - resume-matcher-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d resume_matcher"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # NestJS Backend
+  # backend:
+  #   build:
+  #     context: .
+  #     dockerfile: Dockerfile
+  #     target: production
+  #   container_name: resume-matcher-backend
+  #   restart: unless-stopped
+  #   ports:
+  #     - "8000:8000"
+  #   environment:
+  #     NODE_ENV: production
+  #     PORT: 8000
+
+  #     # Database Configuration
+  #     DB_TYPE: postgres
+  #     DB_HOST: postgres
+  #     DB_PORT: 5432
+  #     DB_USERNAME: postgres
+  #     DB_PASSWORD: password
+  #     DB_NAME: resume_matcher
+  #     DATABASE_URL: postgresql://postgres:password@postgres:5432/resume_matcher
+
+  #     # CORS Configuration
+  #     ALLOWED_ORIGINS: http://localhost:3000,http://127.0.0.1:3000
+
+  #     # Session Configuration
+  #     SESSION_SECRET_KEY: your-super-secret-session-key-change-this-in-production
+
+  #     # LLM Configuration (Ollama - external service)
+  #     LLM_PROVIDER: ollama
+  #     LLM_BASE_URL: http://host.docker.internal:11434
+  #     LLM_MODEL: gemma2:2b
+
+  #     # Embedding Configuration (Ollama - external service)
+  #     EMBEDDING_PROVIDER: ollama
+  #     EMBEDDING_BASE_URL: http://host.docker.internal:11434
+  #     EMBEDDING_MODEL: nomic-embed-text
+  #   depends_on:
+  #     postgres:
+  #       condition: service_healthy
+  #   networks:
+  #     - resume-matcher-network
+  #   volumes:
+  #     - ./uploads:/app/uploads:rw
+  #   healthcheck:
+  #     test: ["CMD-SHELL", "curl -f http://localhost:8000/health || exit 1"]
+  #     interval: 30s
+  #     timeout: 10s
+  #     retries: 3
+  #     start_period: 40s
+
+  # Ollama Service (Optional - for local LLM)
+  ollama:
+    image: ollama/ollama:latest
+    container_name: resume-matcher-ollama
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    networks:
+      - resume-matcher-network
+    environment:
+      - OLLAMA_HOST=0.0.0.0
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:11434/api/tags || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+  # 🧠 Open WebUI (Ollama Web Interface)
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    container_name: resume-matcher-webui
+    restart: unless-stopped
+    depends_on:
+      - ollama
+    ports:
+      - "8080:8080"
+    environment:
+      - OLLAMA_API_BASE_URL=http://ollama:11434
+      - OLLAMA_BASE_URL=http://ollama:11434
+      - WEBUI_AUTH=false
+      - PORT=8080
+      - DEFAULT_MODELS=gemma2:2b
+      - ENABLE_OLLAMA_API=true
+    networks:
+      - resume-matcher-network
+    volumes:
+      - webui_data:/app/backend/data
+  # pgAdmin (Optional - for database management)
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: resume-matcher-pgadmin
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@resumematcher.com
+      PGADMIN_DEFAULT_PASSWORD: admin123
+      PGADMIN_CONFIG_SERVER_MODE: "False"
+    ports:
+      - "5050:80"
+    depends_on:
+      - postgres
+    networks:
+      - resume-matcher-network
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+  postgresus:
+    container_name: postgresus
+    image: rostislavdugin/postgresus:latest
+    ports:
+      - "4005:4005"
+    depends_on:
+      - postgres
+    networks:
+      - resume-matcher-network
+    volumes:
+      - ./postgresus-data:/postgresus-data
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+    driver: local
+  ollama_data:
+    driver: local
+  pgadmin_data:
+    driver: local
+  webui_data:
+    driver: local
+  postgresus-data:
+    driver: local
+
+networks:
+  resume-matcher-network:
+    driver: bridge

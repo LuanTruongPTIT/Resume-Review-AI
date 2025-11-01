@@ -1,0 +1,9 @@
+{
+  "python-envs.defaultEnvManager": "ms-python.python:system",
+  "python-envs.pythonProjects": [],
+  "python.defaultInterpreterPath": "./apps/backend/app/.venv/bin/python",
+  "python.terminal.activateEnvironment": true,
+  "python.analysis.extraPaths": [
+    "./apps/backend/app/.venv/lib/python3.12/site-packages"
+  ]
+}
