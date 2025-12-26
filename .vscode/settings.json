@@ -1,9 +1,21 @@
-{
+ {
   "python-envs.defaultEnvManager": "ms-python.python:system",
   "python-envs.pythonProjects": [],
   "python.defaultInterpreterPath": "./apps/backend/app/.venv/bin/python",
   "python.terminal.activateEnvironment": true,
   "python.analysis.extraPaths": [
     "./apps/backend/app/.venv/lib/python3.12/site-packages"
-  ]
+  ],
+  
+  // // Python Type Checking (Pylance)
+  // "python.analysis.typeCheckingMode": "basic",
+  // "python.analysis.autoImportCompletions": true,
+  // "python.analysis.diagnosticMode": "workspace",
+  
+  // // Python Linting
+  // "python.linting.enabled": true,
+  // "python.linting.pylintEnabled": true,
+  
+  // // Language Server
+  // "python.languageServer": "Pylance"
 }

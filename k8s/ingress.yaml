@@ -1,0 +1,64 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: resume-review-ingress
+  namespace: resume-review
+  annotations:
+    # For NGINX Ingress Controller
+    nginx.ingress.kubernetes.io/rewrite-target: /
+    nginx.ingress.kubernetes.io/ssl-redirect: "false"
+    # For larger file uploads (resumes/PDFs)
+    nginx.ingress.kubernetes.io/proxy-body-size: "10m"
+    # Enable CORS
+    nginx.ingress.kubernetes.io/enable-cors: "true"
+    nginx.ingress.kubernetes.io/cors-allow-origin: "*"
+spec:
+  ingressClassName: nginx  # Change based on your ingress controller
+  rules:
+  - host: resume-review.local  # Change to your domain
+    http:
+      paths:
+      # API routes to backend
+      - path: /api
+        pathType: Prefix
+        backend:
+          service:
+            name: backend
+            port:
+              number: 8000
+      - path: /docs
+        pathType: Prefix
+        backend:
+          service:
+            name: backend
+            port:
+              number: 8000
+      - path: /health
+        pathType: Prefix
+        backend:
+          service:
+            name: backend
+            port:
+              number: 8000
+      # All other routes to frontend
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: frontend
+            port:
+              number: 3000
+  # Uncomment below for TLS/HTTPS support
+  # tls:
+  # - hosts:
+  #   - resume-review.local
+  #   secretName: resume-review-tls
+---
+# Optional: For local development with minikube or kind
+# Add this to /etc/hosts:
+# <minikube-ip or kind-node-ip> resume-review.local
+#
+# Get IP with:
+# minikube ip
+# OR
+# kubectl get nodes -o wide

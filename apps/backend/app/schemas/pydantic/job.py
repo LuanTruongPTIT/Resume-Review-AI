@@ -8,3 +8,4 @@ class JobUploadRequest(BaseModel):
         ..., description="List of job descriptions in markdown format"
     )
     resume_id: UUID = Field(..., description="UUID reference to the resume")
+

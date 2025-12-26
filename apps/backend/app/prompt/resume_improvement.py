@@ -24,7 +24,7 @@ Extracted Job Keywords:
 `
 Original Resume:
 ```md
-{raw_resume}m,ty 8mmm`
+{raw_resume} 
 ```
 
 Extracted Resume Keywords:

@@ -26,7 +26,7 @@ class _DatabaseSettings:
     DB_CONNECT_ARGS = {}  # PostgreSQL không cần check_same_thread
 
 
-settings = _DatabaseSettings()
+settings = _DatabaseSettings() 
 
 
 @lru_cache(maxsize=1)
@@ -59,6 +59,7 @@ def _make_async_engine() -> AsyncEngine:
 
 sync_engine: Engine = _make_sync_engine()
 async_engine: AsyncEngine = _make_async_engine()
+
 
 SessionLocal: sessionmaker[Session] = sessionmaker(
     bind=sync_engine,

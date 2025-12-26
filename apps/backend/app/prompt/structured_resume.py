@@ -18,4 +18,3 @@ Resume:
 
 NOTE: Please output only a valid JSON matching the EXACT schema.
 """
-s

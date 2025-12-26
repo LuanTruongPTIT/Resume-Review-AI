@@ -55,12 +55,14 @@ class OllamaProvider(Provider, OllamaBaseProvider):
                 model=self.model,
                 options=options,
             )
+            logger.info(f"provider response from model ollama: {response}")
             return response["response"].strip()
         except Exception as e:
             logger.error(f"ollama sync error: {e}")
             raise ProviderError(f"Ollama - Error generating response: {e}") from e
 
     async def __call__(self, prompt: str, **generation_args: Any) -> str:
+        logger.info(f"prompt given to provider: \n{prompt}")
         if generation_args:
             logger.warning(f"OllamaProvider ignoring generation_args {generation_args}")
         myopts = self.opts # Ollama can handle all the options manager.py passes in.

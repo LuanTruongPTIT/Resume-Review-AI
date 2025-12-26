@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgres-pvc
+  namespace: resume-review
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 10Gi
+  # storageClassName is left empty to use the default storage class
+  # For cloud providers, you can specify:
+  # storageClassName: standard  # GKE
+  # storageClassName: gp2        # EKS
+  # storageClassName: default    # AKS

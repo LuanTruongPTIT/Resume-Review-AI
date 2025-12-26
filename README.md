@@ -2,6 +2,8 @@
 
 Ứng dụng đánh giá CV được xây dựng với FastAPI.
 
+> 📚 **System Design Documentation**: Detailed architecture and technology stack are described in [SYSTEM_DESIGN.md](./SYSTEM_DESIGN.md).
+
 ## Cài đặt
 
 1. Di chuyển vào thư mục app:

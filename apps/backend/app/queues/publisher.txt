@@ -1,0 +1,125 @@
+"""
+Message Publishers
+
+Provides publisher classes for different message types.
+"""
+from __future__ import annotations
+
+import logging
+from typing import Optional, Any
+
+from ..core.rabbitmq import rabbitmq_manager
+from .constants import EMAIL_QUEUE, EMAIL_OTP_QUEUE, RESUME_ANALYSIS_QUEUE
+
+logger = logging.getLogger(__name__)
+
+
+class BasePublisher:
+    """Base class for message publishers."""
+    
+    queue_name: str = ""
+    
+    @classmethod
+    async def publish(cls, message: dict, priority: int = 0) -> None:
+        """Publish a message to the queue."""
+        await rabbitmq_manager.publish(
+            routing_key=cls.queue_name,
+            message=message,
+            priority=priority,
+        )
+        logger.info(f"Published message to {cls.queue_name}: {message.get('type', 'unknown')}")
+
+
+class EmailPublisher(BasePublisher):
+    """Publisher for email sending tasks."""
+    
+    queue_name = EMAIL_QUEUE
+    
+    @classmethod
+    async def send_email(
+        cls,
+        to: str,
+        subject: str,
+        body: str,
+        html: Optional[str] = None,
+        priority: int = 0,
+    ) -> None:
+        """
+        Queue an email for sending.
+        
+        Args:
+            to: Recipient email address
+            subject: Email subject
+            body: Plain text body
+            html: Optional HTML body
+            priority: Message priority (0-9)
+        """
+        await cls.publish({
+            "type": "send_email",
+            "to": to,
+            "subject": subject,
+            "body": body,
+            "html": html,
+        }, priority=priority)
+
+
+class OTPPublisher(BasePublisher):
+    """Publisher for OTP email tasks."""
+    
+    queue_name = EMAIL_OTP_QUEUE
+    
+    @classmethod
+    async def send_otp(
+        cls,
+        email: str,
+        otp_code: str,
+        user_name: Optional[str] = None,
+        expires_in_minutes: int = 10,
+    ) -> None:
+        """
+        Queue an OTP email for sending.
+        
+        Args:
+            email: Recipient email address
+            otp_code: The OTP code to send
+            user_name: Optional user name for personalization
+            expires_in_minutes: OTP expiration time
+        """
+        await cls.publish({
+            "type": "send_otp",
+            "email": email,
+            "otp_code": otp_code,
+            "user_name": user_name,
+            "expires_in_minutes": expires_in_minutes,
+        }, priority=5)  # Higher priority for OTP emails
+
+
+class ResumeAnalysisPublisher(BasePublisher):
+    """Publisher for resume analysis tasks."""
+    
+    queue_name = RESUME_ANALYSIS_QUEUE
+    
+    @classmethod
+    async def analyze_resume(
+        cls,
+        resume_id: int,
+        user_id: int,
+        file_path: str,
+        job_description: Optional[str] = None,
+    ) -> None:
+        """
+        Queue a resume for AI analysis.
+        
+        Args:
+            resume_id: Database ID of the resume
+            user_id: Owner user ID
+            file_path: Path to the resume file
+            job_description: Optional job description for matching
+        """
+        await cls.publish({
+            "type": "analyze_resume",
+            "resume_id": resume_id,
+            "user_id": user_id,
+            "file_path": file_path,
+            "job_description": job_description,
+        })

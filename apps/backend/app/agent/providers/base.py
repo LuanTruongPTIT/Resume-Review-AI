@@ -8,6 +8,5 @@ class Provider(ABC):
 
 
 class EmbeddingProvider(ABC):
-  
   @abstractmethod
   async def embed(self, text: str) -> list[float]: ...
